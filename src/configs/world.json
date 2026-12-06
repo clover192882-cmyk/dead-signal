@@ -1,0 +1,71 @@
+{
+  "chunkSize": 16,
+  "chunkHeight": 80,
+  "viewRadius": 6,
+  "chunkBudgetMs": 4,
+  "mobile": {
+    "viewRadius": 4,
+    "pixelRatio": 1.5
+  },
+  "water": {
+    "surfaceInset": 0.0625,
+    "opacity": 0.55
+  },
+  "roads": {
+    "enabled": true,
+    "spacing": 96,
+    "width": 5,
+    "jitter": 12,
+    "seedOffset": 900,
+    "testAreaClearance": 8,
+    "avenueWidth": 9,
+    "avenueEvery": 2
+  },
+  "districts": {
+    "sizeInLots": 6,
+    "seedOffset": 3900
+  },
+  "interactionRange": 4,
+  "groundHeight": 20,
+  "terrain": {
+    "seed": 1337,
+    "baseHeight": 24,
+    "amplitude": 10,
+    "scale": 48,
+    "octaves": 3,
+    "treeCell": 7,
+    "treeChance": 0.35,
+    "waterLevel": 18,
+    "river": {
+      "scale": 120,
+      "seedOffset": 500,
+      "bed": 15,
+      "slope": 55
+    },
+    "shortGrassChance": 0.1,
+    "tallGrassChance": 0.04
+  },
+  "testArea": {
+    "x0": -6,
+    "x1": 6,
+    "z0": 8,
+    "z1": 20,
+    "walls": []
+  },
+  "tree": {
+    "trunkHeight": 5,
+    "leafRadius": 2
+  },
+  "render": {
+    "frustumCulling": true,
+    "backfaceCulling": true,
+    "faceCulling": true,
+    "greedyMeshing": true,
+    "occlusionCulling": true
+  },
+  "core": {
+    "radius": 110,
+    "falloff": 80,
+    "level": 25
+  }
+}

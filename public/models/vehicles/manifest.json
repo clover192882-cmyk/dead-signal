@@ -1,0 +1,82 @@
+{
+  "variants": [
+    {
+      "name": "sedan-rust-red",
+      "file": "sedan-rust-red.glb",
+      "style": "sedan",
+      "paint": "#884538"
+    },
+    {
+      "name": "sedan-faded-blue",
+      "file": "sedan-faded-blue.glb",
+      "style": "sedan",
+      "paint": "#506c78"
+    },
+    {
+      "name": "sedan-olive",
+      "file": "sedan-olive.glb",
+      "style": "sedan",
+      "paint": "#68704e"
+    },
+    {
+      "name": "sedan-cream",
+      "file": "sedan-cream.glb",
+      "style": "sedan",
+      "paint": "#b0a486"
+    },
+    {
+      "name": "hatchback-mustard",
+      "file": "hatchback-mustard.glb",
+      "style": "hatchback",
+      "paint": "#a5833e"
+    },
+    {
+      "name": "hatchback-charcoal",
+      "file": "hatchback-charcoal.glb",
+      "style": "hatchback",
+      "paint": "#555955"
+    },
+    {
+      "name": "van-pale-green",
+      "file": "van-pale-green.glb",
+      "style": "van",
+      "paint": "#829080"
+    },
+    {
+      "name": "van-dull-white",
+      "file": "van-dull-white.glb",
+      "style": "van",
+      "paint": "#b9b9aa"
+    },
+    {
+      "name": "sedan-taxi",
+      "file": "sedan-taxi.glb",
+      "style": "sedan",
+      "paint": "#a98f2e"
+    },
+    {
+      "name": "pickup-rust",
+      "file": "pickup-rust.glb",
+      "style": "pickup",
+      "paint": "#7a4a33"
+    },
+    {
+      "name": "pickup-slate",
+      "file": "pickup-slate.glb",
+      "style": "pickup",
+      "paint": "#4d5a5e"
+    },
+    {
+      "name": "bus-school",
+      "file": "bus-school.glb",
+      "style": "bus",
+      "paint": "#a8862c"
+    },
+    {
+      "name": "bus-grey",
+      "file": "bus-grey.glb",
+      "style": "bus",
+      "paint": "#6f7773"
+    }
+  ]
+}

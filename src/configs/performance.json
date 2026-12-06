@@ -1,0 +1,14 @@
+{
+  "maxFps": 0,
+  "adaptiveResolution": {
+    "enabled": true,
+    "minPixelRatio": 0.6,
+    "step": 0.25,
+    "budgetFraction": 0.7,
+    "sampleFrames": 45,
+    "settleSeconds": 1.5,
+    "fallbackRaiseSeconds": 8
+  },
+  "maxFramesInFlight": 6,
+  "maxStallSeconds": 0.25
+}

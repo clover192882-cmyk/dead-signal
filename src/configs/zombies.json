@@ -1,0 +1,119 @@
+{
+  "maxAlive": 12,
+  "spawnRing": [
+    26,
+    50
+  ],
+  "despawnDistance": 70,
+  "cellSize": 12,
+  "density": 0.2,
+  "roadDensityBoost": 1.7,
+  "spawnInterval": 0.8,
+  "seedOffset": 7300,
+  "aggroLoseDistance": 38,
+  "hitFlashTime": 0.18,
+  "corpseTime": 4,
+  "types": [
+    {
+      "id": "walker",
+      "name": "Walker",
+      "weight": 6,
+      "hp": 60,
+      "speed": 1.9,
+      "damage": 9,
+      "attackRange": 1.5,
+      "attackCooldown": 1.3,
+      "windup": 0.5,
+      "aggroRange": 20,
+      "scale": 1,
+      "knockResist": 0,
+      "skin": {
+        "skin": "#6f9a58",
+        "shirt": "#5b6670",
+        "pants": "#3a3f55",
+        "accent": "#8a1c1c",
+        "eyes": "#e8e060",
+        "style": "torn"
+      },
+      "knockback": 5
+    },
+    {
+      "id": "runner",
+      "name": "Runner",
+      "weight": 3,
+      "hp": 35,
+      "speed": 4.3,
+      "damage": 6,
+      "attackRange": 1.4,
+      "attackCooldown": 0.8,
+      "windup": 0.3,
+      "aggroRange": 26,
+      "scale": 0.94,
+      "knockResist": 0,
+      "skin": {
+        "skin": "#b9c0b0",
+        "shirt": "#7a2020",
+        "pants": "#25272b",
+        "accent": "#5a0f0f",
+        "eyes": "#ff4030",
+        "style": "hoodie"
+      },
+      "knockback": 4
+    },
+    {
+      "id": "brute",
+      "name": "Brute",
+      "weight": 1.3,
+      "hp": 220,
+      "speed": 1.45,
+      "damage": 24,
+      "attackRange": 1.9,
+      "attackCooldown": 2,
+      "windup": 0.8,
+      "aggroRange": 18,
+      "scale": 1.32,
+      "knockResist": 0.8,
+      "skin": {
+        "skin": "#7a6a8e",
+        "shirt": "#3b2f2f",
+        "pants": "#4a3b2a",
+        "accent": "#2a1010",
+        "eyes": "#ffb030",
+        "style": "brute"
+      },
+      "knockback": 9
+    },
+    {
+      "id": "crawler",
+      "name": "Crawler",
+      "weight": 2.2,
+      "hp": 45,
+      "speed": 2.6,
+      "damage": 8,
+      "attackRange": 1.3,
+      "attackCooldown": 1,
+      "windup": 0.4,
+      "aggroRange": 22,
+      "scale": 0.9,
+      "knockResist": 0,
+      "crawl": true,
+      "skin": {
+        "skin": "#8a8a58",
+        "shirt": "#4a5a3a",
+        "pants": "#3a3a3a",
+        "accent": "#601a1a",
+        "eyes": "#f0f0a0",
+        "style": "torn"
+      },
+      "knockback": 3
+    }
+  ],
+  "knockbackScale": 2.5,
+  "knockDecay": 6,
+  "maxKnockSpeed": 16,
+  "staggerBase": 0.12,
+  "staggerPerPush": 0.012,
+  "maxStagger": 0.45,
+  "knockHop": 0.35,
+  "maxKnockHop": 4
+}

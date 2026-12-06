@@ -1,0 +1,96 @@
+{
+  "seed": 7341,
+  "variants": [
+    {
+      "name": "sedan-rust-red",
+      "style": "sedan",
+      "paint": "#884538",
+      "trim": "#393a38",
+      "hub": "#9a9183"
+    },
+    {
+      "name": "sedan-faded-blue",
+      "style": "sedan",
+      "paint": "#506c78",
+      "trim": "#343b3d",
+      "hub": "#aaa89b"
+    },
+    {
+      "name": "sedan-olive",
+      "style": "sedan",
+      "paint": "#68704e",
+      "trim": "#383b35",
+      "hub": "#918d7c"
+    },
+    {
+      "name": "sedan-cream",
+      "style": "sedan",
+      "paint": "#b0a486",
+      "trim": "#49463c",
+      "hub": "#aaa394"
+    },
+    {
+      "name": "hatchback-mustard",
+      "style": "hatchback",
+      "paint": "#a5833e",
+      "trim": "#474035",
+      "hub": "#97917e"
+    },
+    {
+      "name": "hatchback-charcoal",
+      "style": "hatchback",
+      "paint": "#555955",
+      "trim": "#2e3232",
+      "hub": "#999990"
+    },
+    {
+      "name": "van-pale-green",
+      "style": "van",
+      "paint": "#829080",
+      "trim": "#414640",
+      "hub": "#a49f8e"
+    },
+    {
+      "name": "van-dull-white",
+      "style": "van",
+      "paint": "#b9b9aa",
+      "trim": "#4c4c46",
+      "hub": "#a39f92"
+    },
+    {
+      "name": "sedan-taxi",
+      "style": "sedan",
+      "paint": "#a98f2e",
+      "trim": "#2f2e2a",
+      "hub": "#9a9488"
+    },
+    {
+      "name": "pickup-rust",
+      "style": "pickup",
+      "paint": "#7a4a33",
+      "trim": "#33332f",
+      "hub": "#9a9183"
+    },
+    {
+      "name": "pickup-slate",
+      "style": "pickup",
+      "paint": "#4d5a5e",
+      "trim": "#2f3535",
+      "hub": "#a09c90"
+    },
+    {
+      "name": "bus-school",
+      "style": "bus",
+      "paint": "#a8862c",
+      "trim": "#2c2b26",
+      "hub": "#8f8a7c"
+    },
+    {
+      "name": "bus-grey",
+      "style": "bus",
+      "paint": "#6f7773",
+      "trim": "#2f3433",
+      "hub": "#948f82"
+    }
+  ]
+}

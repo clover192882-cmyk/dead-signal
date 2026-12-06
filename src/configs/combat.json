@@ -1,0 +1,11 @@
+{
+  "fists": {
+    "name": "Fists",
+    "damage": 8,
+    "swingTime": 0.34,
+    "reach": 1.9,
+    "knockback": 3,
+    "hitAt": 0.4,
+    "alertRadius": 8
+  }
+}

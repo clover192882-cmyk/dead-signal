@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dead Signal</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #141110;
+      }
+      /* Shown only until the game starts (main.js removes it), centred and out of the way of the game. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ddd;
+        font: 16px system-ui, sans-serif;
+        z-index: 1;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"><p id="loading">Loading…</p></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

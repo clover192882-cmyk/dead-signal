@@ -1,0 +1,13 @@
+{
+  "duration": 11.5,
+  "truck": { "style": "pickup", "offset": [6, 1], "yaw": 0.6, "roll": 0.17, "pitch": -0.06 },
+  "crates": 3,
+  "start": { "offset": [-3, 8] },
+  "end": { "offset": [3.4, 4.4] },
+  "captions": [
+    { "at": 0.8, "text": "Six days since the valley fell." },
+    { "at": 4.0, "text": "The crates. The fever. The barricade." },
+    { "at": 7.0, "text": "Your truck. It never made it out." },
+    { "at": 9.3, "text": "\"Last helicopter out of Hollow Creek. {survive} to the valley. We wait {extract}.\"" }
+  ]
+}

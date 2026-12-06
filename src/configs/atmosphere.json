@@ -1,0 +1,34 @@
+{
+  "sun": {
+    "elevationDeg": 11, "azimuthDeg": 215, "strength": 0.55, "disc": 1.4, "discRadiusDeg": 1.6,
+    "glow": { "core": 0.35, "halo": 0.035, "wide": 0.012, "rays": 0.05 }
+  },
+  "atmosphere": {
+    "planetRadius": 6360000,
+    "atmosphereHeight": 100000,
+    "rayleighScaleHeight": 8000,
+    "mieScaleHeight": 1200,
+    "ozoneCenterHeight": 25000,
+    "ozoneHalfWidth": 15000,
+    "betaRayleigh": [5.802e-6, 13.558e-6, 33.1e-6],
+    "betaMieScattering": [3.996e-6, 3.996e-6, 3.996e-6],
+    "betaMieExtinction": [4.44e-6, 4.44e-6, 4.44e-6],
+    "betaOzoneAbsorption": [0.65e-6, 1.881e-6, 0.085e-6],
+    "sunIntensity": 22,
+    "solarIrradiance": [1, 1, 1],
+    "rayleighDensity": 0.55,
+    "mieDensity": 7,
+    "mieAnisotropy": 0.62,
+    "ozoneDensity": 1,
+    "groundAlbedo": [0.1, 0.09, 0.08],
+    "groundBounceStrength": 0.05,
+    "bakeHeight": 30
+  },
+  "bake": { "primarySteps": 24, "skyView": [192, 96], "transmittance": [256, 64], "multiScattering": [32, 32], "skyProbe": [64, 32] },
+  "clouds": { "cover": 0.78, "opacity": 0.9, "scale": 0.55, "windSpeed": 0.004, "tint": [0.62, 0.6, 0.58] },
+  "smoke": { "amount": 0.5, "color": "#2a2622" },
+  "haze": { "density": 0.011, "glow": 1.0, "baseHeight": 18, "heightFalloff": 0.045 },
+  "ground": { "tone": "#2b2824" },
+  "fallbackHorizon": "#a29582",
+  "grade": { "exposure": 0.32, "saturation": 0.72, "tint": [1.04, 1.0, 0.92] }
+}

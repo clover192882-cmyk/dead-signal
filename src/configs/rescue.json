@@ -1,0 +1,11 @@
+{
+  "durationSeconds": 900,
+  "warningSeconds": 60,
+  "extraction": {
+    "seconds": 120,
+    "distance": [50, 80],
+    "radius": 6,
+    "holdSeconds": 3,
+    "beamColor": "#7dffb0"
+  }
+}

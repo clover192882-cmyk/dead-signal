@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "strength": 0.5,
+  "glow": 0.4,
+  "streak": 0.3,
+  "ghosts": 0.4,
+  "ring": 0.35,
+  "occlusion": { "rays": 3, "spreadDeg": 1.4, "step": 2, "maxDistance": 160, "checksPerSecond": 10 },
+  "fadeSpeed": 7,
+  "offscreenFade": 0.35
+}

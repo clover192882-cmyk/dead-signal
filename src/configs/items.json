@@ -1,0 +1,310 @@
+{
+  "hotbarSlots": 5,
+  "bagSlots": 20,
+  "chestLoot": {
+    "minRolls": 2,
+    "maxRolls": 5
+  },
+  "stats": {
+    "max": 100,
+    "start": {
+      "health": 100,
+      "hunger": 80,
+      "hydration": 80,
+      "sanity": 100
+    },
+    "decayPerSecond": {
+      "hunger": 0.06,
+      "hydration": 0.09,
+      "sanity": 0.02
+    },
+    "starvingDamagePerSecond": 0.6
+  },
+  "items": [
+    {
+      "id": "medkit",
+      "name": "Medkit",
+      "type": "consumable",
+      "glyph": "🧰",
+      "color": "#d9463e",
+      "stack": 3,
+      "weight": 6,
+      "effects": {
+        "health": 60
+      }
+    },
+    {
+      "id": "bandage",
+      "name": "Bandage",
+      "type": "consumable",
+      "glyph": "🩹",
+      "color": "#e8c9a0",
+      "stack": 5,
+      "weight": 12,
+      "effects": {
+        "health": 18
+      }
+    },
+    {
+      "id": "water",
+      "name": "Water Bottle",
+      "type": "consumable",
+      "glyph": "💧",
+      "color": "#4aa3df",
+      "stack": 5,
+      "weight": 14,
+      "effects": {
+        "hydration": 35
+      }
+    },
+    {
+      "id": "food",
+      "name": "Canned Food",
+      "type": "consumable",
+      "glyph": "🥫",
+      "color": "#c98b3c",
+      "stack": 5,
+      "weight": 14,
+      "effects": {
+        "hunger": 35
+      }
+    },
+    {
+      "id": "energy",
+      "name": "Energy Drink",
+      "type": "consumable",
+      "glyph": "⚡",
+      "color": "#7ed957",
+      "stack": 5,
+      "weight": 8,
+      "effects": {
+        "hydration": 15,
+        "sanity": 8
+      }
+    },
+    {
+      "id": "gummies",
+      "name": "Sanity Gummies",
+      "type": "consumable",
+      "glyph": "🍬",
+      "color": "#d46ad4",
+      "stack": 5,
+      "weight": 7,
+      "effects": {
+        "sanity": 28
+      }
+    },
+    {
+      "id": "painkillers",
+      "name": "Painkillers",
+      "type": "consumable",
+      "glyph": "💊",
+      "color": "#e8e8e8",
+      "stack": 5,
+      "weight": 9,
+      "effects": {
+        "health": 25,
+        "sanity": 5
+      }
+    },
+    {
+      "id": "chocolate",
+      "name": "Chocolate Bar",
+      "type": "consumable",
+      "glyph": "🍫",
+      "color": "#7a4a2a",
+      "stack": 8,
+      "weight": 10,
+      "effects": {
+        "hunger": 16,
+        "sanity": 10
+      }
+    },
+    {
+      "id": "mre",
+      "name": "Military Ration",
+      "type": "consumable",
+      "glyph": "🍱",
+      "color": "#8a9a5a",
+      "stack": 3,
+      "weight": 3,
+      "effects": {
+        "hunger": 60,
+        "hydration": 10
+      }
+    },
+    {
+      "id": "ammo-pistol",
+      "name": "Pistol Ammo",
+      "type": "ammo",
+      "glyph": "▪",
+      "color": "#b0a060",
+      "stack": 60,
+      "weight": 10,
+      "lootCount": [
+        10,
+        24
+      ]
+    },
+    {
+      "id": "ammo-shell",
+      "name": "Shotgun Shells",
+      "type": "ammo",
+      "glyph": "▮",
+      "color": "#c0503a",
+      "stack": 24,
+      "weight": 5,
+      "lootCount": [
+        4,
+        10
+      ]
+    },
+    {
+      "id": "ammo-rifle",
+      "name": "Rifle Rounds",
+      "type": "ammo",
+      "glyph": "▌",
+      "color": "#8a8a5a",
+      "stack": 40,
+      "weight": 5,
+      "lootCount": [
+        8,
+        20
+      ]
+    },
+    {
+      "id": "pistol",
+      "name": "M9 Pistol",
+      "type": "gun",
+      "glyph": "🔫",
+      "color": "#9aa0a6",
+      "stack": 1,
+      "weight": 8,
+      "damage": 18,
+      "fireRate": 4,
+      "magazine": 12,
+      "ammo": "ammo-pistol",
+      "range": 60,
+      "spread": 1.2,
+      "recoil": 1.6,
+      "reload": 1.3,
+      "knockback": 2
+    },
+    {
+      "id": "revolver",
+      "name": "Revolver",
+      "type": "gun",
+      "glyph": "🔫",
+      "color": "#b8864b",
+      "stack": 1,
+      "weight": 4,
+      "damage": 34,
+      "fireRate": 1.6,
+      "magazine": 6,
+      "ammo": "ammo-pistol",
+      "range": 70,
+      "spread": 0.8,
+      "recoil": 3.4,
+      "reload": 2.2,
+      "knockback": 4
+    },
+    {
+      "id": "smg",
+      "name": "Compact SMG",
+      "type": "gun",
+      "glyph": "🔫",
+      "color": "#5a6b7a",
+      "stack": 1,
+      "weight": 4,
+      "damage": 11,
+      "fireRate": 11,
+      "magazine": 30,
+      "ammo": "ammo-pistol",
+      "range": 45,
+      "auto": true,
+      "spread": 3.2,
+      "recoil": 1.1,
+      "reload": 1.7,
+      "knockback": 1
+    },
+    {
+      "id": "shotgun",
+      "name": "Pump Shotgun",
+      "type": "gun",
+      "glyph": "🔫",
+      "color": "#7a5a3a",
+      "stack": 1,
+      "weight": 2,
+      "damage": 9,
+      "pellets": 8,
+      "fireRate": 1.1,
+      "magazine": 6,
+      "ammo": "ammo-shell",
+      "range": 25,
+      "spread": 6.5,
+      "recoil": 6,
+      "reload": 2.4,
+      "knockback": 8
+    },
+    {
+      "id": "rifle",
+      "name": "Hunting Rifle",
+      "type": "gun",
+      "glyph": "🔫",
+      "color": "#4f6b3a",
+      "stack": 1,
+      "weight": 1.5,
+      "damage": 55,
+      "fireRate": 1.2,
+      "magazine": 5,
+      "ammo": "ammo-rifle",
+      "range": 120,
+      "spread": 0.25,
+      "recoil": 4.5,
+      "reload": 2.6,
+      "knockback": 5
+    },
+    {
+      "id": "bat",
+      "name": "Baseball Bat",
+      "type": "melee",
+      "level": "low",
+      "glyph": "🏏",
+      "color": "#c9a46a",
+      "stack": 1,
+      "weight": 10,
+      "damage": 14,
+      "swingTime": 0.5,
+      "reach": 2.3,
+      "knockback": 6
+    },
+    {
+      "id": "crowbar",
+      "name": "Crowbar",
+      "type": "melee",
+      "level": "medium",
+      "glyph": "🪝",
+      "color": "#b03a3a",
+      "stack": 1,
+      "weight": 4,
+      "damage": 24,
+      "swingTime": 0.42,
+      "reach": 2.2,
+      "knockback": 4
+    },
+    {
+      "id": "katana",
+      "name": "Katana",
+      "type": "melee",
+      "level": "high",
+      "glyph": "🗡️",
+      "color": "#d8dde2",
+      "stack": 1,
+      "weight": 1,
+      "damage": 42,
+      "swingTime": 0.32,
+      "reach": 2.6,
+      "knockback": 2
+    }
+  ]
+}

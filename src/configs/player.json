@@ -1,0 +1,52 @@
+{
+  "width": 0.6,
+  "height": 1.8,
+  "skin": "character/default-skin",
+  "startPosition": [
+    0,
+    50,
+    14
+  ],
+  "eyeHeight": 1.62,
+  "cameraForwardOffset": 0.2,
+  "cameraNear": 0.05,
+  "fov": 70,
+  "sprintFovBoost": 12,
+  "fovSmoothing": 8,
+  "thirdPersonDistance": 4,
+  "lookSensitivity": 0.002,
+  "walkSpeed": 5,
+  "sprintMultiplier": 1.6,
+  "doubleTapTime": 0.3,
+  "gravity": 32,
+  "jumpSpeed": 9,
+  "autoJump": true,
+  "terminalVelocity": 50,
+  "toggleViewKey": "KeyV",
+  "interactKey": "KeyE",
+  "animation": {
+    "strideLength": 3.6,
+    "sprintStrideLength": 3.9,
+    "limbSwingWalk": 0.7,
+    "limbSwingSprint": 1,
+    "armSwing": 0.85,
+    "blendRate": 12,
+    "idleSway": 0.035,
+    "sprintLean": 0.2,
+    "torsoTwist": 0.14,
+    "bounce": 0.03,
+    "landDipMax": 0.22,
+    "landDipPerSpeed": 0.012,
+    "swingTime": 0.4,
+    "aimHold": 0.7,
+    "recoilKick": 1
+  },
+  "viewBob": {
+    "amount": 1,
+    "vertical": 0.035,
+    "sway": 0.015,
+    "roll": 0.006,
+    "sprintBoost": 0.5
+  },
+  "knockDecay": 6
+}
