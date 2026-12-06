@@ -5,6 +5,18 @@ let noiseBuffer = null
 let master = null // one gain in front of the speakers: every effect plays through it (the Sound settings)
 let volume = 1 // 0..1, the master volume the player chose
 let muted = false
+let musicGain = null
+let musicTimer = null
+let musicPlaying = false
+let musicBar = 0
+
+const MUSIC_CHORDS = [
+  [110, 130.81, 164.81], // A minor
+  [87.31, 110, 130.81],  // F major
+  [130.81, 164.81, 196], // C major
+  [98, 130.81, 146.83],  // Gsus
+]
+const MUSIC_NOTES = [440, 392, 329.63, 392, 293.66, 329.63, 261.63, 329.63]
 
 function ctx() {
   if (!context) {
@@ -14,6 +26,9 @@ function ctx() {
     master = context.createGain()
     master.gain.value = muted ? 0 : volume
     master.connect(context.destination)
+    musicGain = context.createGain()
+    musicGain.gain.value = 0
+    musicGain.connect(master)
     noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
     const data = noiseBuffer.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
@@ -65,6 +80,58 @@ export function setMasterVolume(value) {
 export function setMuted(on) {
   muted = on
   if (master) master.gain.value = muted ? 0 : volume
+}
+
+function playMusicNote(c, frequency, start, duration, gain, type = 'sine') {
+  const oscillator = c.createOscillator()
+  const envelope = c.createGain()
+  oscillator.type = type
+  oscillator.frequency.setValueAtTime(frequency, start)
+  envelope.gain.setValueAtTime(0.0001, start)
+  envelope.gain.linearRampToValueAtTime(gain, start + Math.min(1.2, duration * 0.35))
+  envelope.gain.setValueAtTime(gain, start + duration * 0.65)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  oscillator.connect(envelope).connect(musicGain)
+  oscillator.start(start)
+  oscillator.stop(start + duration + 0.02)
+}
+
+function scheduleMusicBar(c) {
+  if (!musicPlaying || c.state !== 'running') return
+  const start = c.currentTime + 0.08
+  const chord = MUSIC_CHORDS[musicBar % MUSIC_CHORDS.length]
+  // Slow, soft minor-key pads with a few distant notes: tense and spacious under the game's combat sounds.
+  for (const [i, frequency] of chord.entries()) {
+    playMusicNote(c, frequency, start, 7.6, i === 0 ? 0.055 : 0.027, 'triangle')
+    playMusicNote(c, frequency * 2.002, start + 0.15, 7.2, 0.009, 'sine')
+  }
+  const note = MUSIC_NOTES[(musicBar * 3 + Math.floor(musicBar / 2)) % MUSIC_NOTES.length]
+  playMusicNote(c, note, start + 2.4, 2.8, 0.018, 'sine')
+  musicBar++
+}
+
+function startMusic() {
+  const c = ctx()
+  if (!c) {
+    if (context?.state === 'suspended') context.resume().then(() => { if (musicPlaying) startMusic() }).catch(() => {})
+    return
+  }
+  musicGain.gain.cancelScheduledValues(c.currentTime)
+  musicGain.gain.setTargetAtTime(0.17, c.currentTime, 1.4)
+  scheduleMusicBar(c)
+  musicTimer = window.setInterval(() => scheduleMusicBar(context), 8000)
+}
+
+// Called by the menu when gameplay starts or pauses. Audio remains behind the shared master volume/mute.
+export function setMusicPlaying(playing) {
+  musicPlaying = !!playing
+  if (musicTimer !== null) { window.clearInterval(musicTimer); musicTimer = null }
+  if (musicPlaying) {
+    startMusic()
+  } else if (musicGain && context) {
+    musicGain.gain.cancelScheduledValues(context.currentTime)
+    musicGain.gain.setTargetAtTime(0, context.currentTime, 0.45)
+  }
 }
 
 export const sound = {
