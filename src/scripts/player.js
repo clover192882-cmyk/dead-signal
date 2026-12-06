@@ -27,6 +27,7 @@ export class Player {
     this.yaw = 0
     this.pitch = 0
     this.sprinting = false // set by the controls; widens the field of view
+    this.bobScale = 1 // multiplies the first-person view bob; a setting (settings.js)
 
     const { root, head, upper, limbs, hand } = createCharacter(skin)
     this.character = root
@@ -302,7 +303,7 @@ export class Player {
       // side once per cycle and tilts a little. It fades with the walk and grows when sprinting.
       const bob = config.viewBob
       camera.position.y -= this.landDip // the view drops when landing from a fall
-      const strength = bob.amount * this.walkBlend * (1 + bob.sprintBoost * this.sprintBlend)
+      const strength = bob.amount * this.bobScale * this.walkBlend * (1 + bob.sprintBoost * this.sprintBlend)
       if (strength > 0) {
         const side = Math.sin(this.walkPhase) * bob.sway * strength
         camera.position.x += Math.cos(yaw) * side

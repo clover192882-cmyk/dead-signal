@@ -2,12 +2,18 @@
 // click or key press, so every call is silently ignored until then.
 let context = null
 let noiseBuffer = null
+let master = null // one gain in front of the speakers: every effect plays through it (the Sound settings)
+let volume = 1 // 0..1, the master volume the player chose
+let muted = false
 
 function ctx() {
   if (!context) {
     const Context = window.AudioContext || window.webkitAudioContext
     if (!Context) return null
     context = new Context()
+    master = context.createGain()
+    master.gain.value = muted ? 0 : volume
+    master.connect(context.destination)
     noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
     const data = noiseBuffer.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
@@ -27,7 +33,7 @@ function noise(c, { duration, freq, q = 1, type = 'lowpass', gain, volume, sweep
   const amp = c.createGain()
   amp.gain.setValueAtTime(gain * volume, c.currentTime)
   amp.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration)
-  src.connect(filter).connect(amp).connect(c.destination)
+  src.connect(filter).connect(amp).connect(master)
   src.start(c.currentTime, Math.random() * 0.5)
   src.stop(c.currentTime + duration)
 }
@@ -40,7 +46,7 @@ function tone(c, { freq, to, duration, type = 'sawtooth', gain, volume }) {
   const amp = c.createGain()
   amp.gain.setValueAtTime(gain * volume, c.currentTime)
   amp.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration)
-  osc.connect(amp).connect(c.destination)
+  osc.connect(amp).connect(master)
   osc.start()
   osc.stop(c.currentTime + duration)
 }
@@ -48,6 +54,18 @@ function tone(c, { freq, to, duration, type = 'sawtooth', gain, volume }) {
 // Build the audio context on the first click or key press, so the first shot does not pay for it
 // (creating it took over 150 ms, a visible hitch in the middle of a fight).
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => ctx(), { once: true })
+
+// The master volume (0..1) and mute switch, set from the Settings window. Safe to call before the audio
+// context exists (the first click or key press builds it): the values are used when it is built.
+export function setMasterVolume(value) {
+  volume = Math.min(1, Math.max(0, value))
+  if (master) master.gain.value = muted ? 0 : volume
+}
+
+export function setMuted(on) {
+  muted = on
+  if (master) master.gain.value = muted ? 0 : volume
+}
 
 export const sound = {
   // power 0..1: pistols are small and sharp, shotguns and rifles are loud and deep.

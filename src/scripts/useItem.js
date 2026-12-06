@@ -23,6 +23,7 @@ export class UseItem {
     this.active = false
     this.hold = 0
     this.slot = -1
+    this.holdSeconds = config.holdSeconds // how long the button is held; a setting (settings.js)
 
     const style = document.createElement('style')
     style.textContent = STYLE
@@ -72,8 +73,8 @@ export class UseItem {
     // Cancel if the situation changed under the hold.
     if (!this.combat.canAct() || inventory.selected !== this.slot || !this.usable) return this.release()
     this.hold += dt
-    this.ring.style.setProperty('--p', Math.min(1, this.hold / config.holdSeconds).toFixed(3))
-    if (this.hold < config.holdSeconds) return
+    this.ring.style.setProperty('--p', Math.min(1, this.hold / this.holdSeconds).toFixed(3))
+    if (this.hold < this.holdSeconds) return
     const item = ITEMS[inventory.slots[this.slot].id]
     survival.apply(item.effects)
     inventory.consume(this.slot)

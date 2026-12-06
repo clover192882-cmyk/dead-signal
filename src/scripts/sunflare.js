@@ -65,6 +65,7 @@ export class SunFlare {
     scene.add(this.mesh)
 
     this.enabled = config.enabled // the Sun lens flare setting
+    this.strength = config.strength // how bright the flare gets; a setting (settings.js)
     this.visible = 0 // smoothed 0..1
     this.unblocked = 1 // 0..1, from the terrain rays
     this.timer = 0
@@ -126,7 +127,7 @@ export class SunFlare {
       this.unblocked = onScreen > 0 ? this.measureOpen() : 1
     }
 
-    const target = onScreen * this.unblocked * config.strength
+    const target = onScreen * this.unblocked * this.strength
     this.visible += (target - this.visible) * (1 - Math.exp(-dt * config.fadeSpeed))
     if (this.visible < 0.003) { mesh.visible = false; return }
     mesh.visible = true

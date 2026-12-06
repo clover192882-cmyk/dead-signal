@@ -41,6 +41,7 @@ export class Combat {
     this.hitMarker = 0
     this.hitKind = 'hit' // 'hit', 'head' or 'kill': what the last hit was (the hit marker's colour)
     this.damageFlash = 0
+    this.flashEnabled = true // the red edge flash when hurt; a setting (settings.js)
     this.onHitMarker = null // optional (headshot, killed)
 
     this.flashEl = document.createElement('div')
@@ -310,7 +311,7 @@ export class Combat {
 
     // Feedback overlays.
     this.damageFlash = Math.max(0, this.damageFlash - dt * 1.8)
-    this.flashEl.style.opacity = String(this.damageFlash)
+    this.flashEl.style.opacity = this.flashEnabled ? String(this.damageFlash) : '0'
     this.hitMarker = Math.max(0, this.hitMarker - dt * 6)
     this.markEl.style.opacity = String(this.hitMarker)
     this.effects.update(dt)

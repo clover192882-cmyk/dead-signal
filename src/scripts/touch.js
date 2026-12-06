@@ -59,6 +59,7 @@ export class TouchControls {
     this.stickId = null
     this.run = false
     this.lookScale = 1 // set from the pause menu (menu.js)
+    this.invertY = false // a setting (settings.js)
 
     const style = document.createElement('style')
     style.textContent = STYLE
@@ -132,7 +133,7 @@ export class TouchControls {
     if (this.controls.paused) return
     const { player } = this
     player.yaw -= dx * LOOK * this.lookScale
-    player.pitch = MathUtils.clamp(player.pitch - dy * LOOK * this.lookScale, -MAX_PITCH, MAX_PITCH)
+    player.pitch = MathUtils.clamp(player.pitch - (this.invertY ? -1 : 1) * dy * LOOK * this.lookScale, -MAX_PITCH, MAX_PITCH)
   }
 
   bindStick() {

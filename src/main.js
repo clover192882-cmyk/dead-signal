@@ -79,12 +79,15 @@ menu.touch = touch
 touch.useItem = useItem
 // Settings (see settings.js): the menu shows them and applies changes through these objects. The view distance's
 // default is read now, before a saved setting can change it, so "Reset to defaults" has something to go back to.
-menu.game = { controls, touch, camera, player, sunFlare, world, profiler, defaultView: world.viewRadius }
+const resolution = new AdaptiveResolution(renderer, maxPixelRatio, performanceConfig.maxFps)
+menu.game = {
+  controls, touch, camera, player, sunFlare, world, profiler, renderer, resolution, combat, useItem,
+  skyUniforms: sky.uniforms, defaultView: world.viewRadius, maxPixelRatioStart: maxPixelRatio,
+}
 applyAll(menu.game)
 controls.onInteract = () => ui.interact()
 const clock = new Clock()
 const pacer = new FramePacer(renderer.getContext())
-const resolution = new AdaptiveResolution(renderer, maxPixelRatio, performanceConfig.maxFps)
 
 // Handles for the dev tools (dev/live.mjs), so features can be toggled and measured.
 window.__renderer = renderer

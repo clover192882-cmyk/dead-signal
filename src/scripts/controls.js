@@ -24,6 +24,7 @@ export class PlayerControls {
     this.lastTap = new Map() // key code -> time of its last fresh press
     this.interactRequested = false
     this.lookScale = 1 // look speed multiplier, set from the pause menu (menu.js)
+    this.invertY = false // looking up and down is reversed; a setting (settings.js)
     this.paused = false // set while a menu is open: movement and looking stop
     this.onInteract = null // optional (): called instead of world.interact when E is pressed
 
@@ -34,7 +35,7 @@ export class PlayerControls {
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== domElement || this.paused) return
       player.yaw -= e.movementX * config.lookSensitivity * this.lookScale
-      player.pitch = MathUtils.clamp(player.pitch - e.movementY * config.lookSensitivity * this.lookScale, -MAX_PITCH, MAX_PITCH)
+      player.pitch = MathUtils.clamp(player.pitch - (this.invertY ? -1 : 1) * e.movementY * config.lookSensitivity * this.lookScale, -MAX_PITCH, MAX_PITCH)
     })
 
     window.addEventListener('keydown', (e) => {

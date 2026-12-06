@@ -44,6 +44,8 @@ export function createSky(renderer) {
   return {
     mesh,
     baker,
+    uniforms: material.uniforms, // the dome's own uniforms (cloud cover, smoke): the Settings window changes them
+
     // Re-bakes for a new sun position. Slow (a few milliseconds of GPU work): not for per-frame use.
     setSun(elevationDeg, azimuthDeg) { baker.setSun(elevationDeg, azimuthDeg) },
     // Call once per frame. seconds drives the cloud drift.

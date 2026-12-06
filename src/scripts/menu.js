@@ -1,7 +1,7 @@
 import config from '../configs/menu.json'
 import { asset } from './assetUrl.js'
 import playerConfig from '../configs/player.json'
-import { DEFINITIONS, applySetting, clearSettings, currentValue, defaultValue, saveSetting } from './settings.js'
+import { DEFINITIONS, TABS, applySetting, clearSettings, currentValue, defaultValue, saveSetting } from './settings.js'
 
 const STYLE = `
 /* Sizes follow the window: vmin is 1% of the smaller side, so everything shrinks on small screens in
@@ -57,6 +57,12 @@ const STYLE = `
 .menu .row.check span{flex:1 1 auto}
 .menu .row input[type=checkbox]{flex:none;width:1.2em;height:1.2em;accent-color:#7dffb0}
 .menu .note{margin:.6em 0 0;font-size:.85em;opacity:.6}
+.menu .tabs{flex:none;display:flex;gap:4px;padding:clamp(6px,1.2vmin,10px) clamp(10px,2.4vmin,18px) 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.menu .tabs button{flex:1 1 0;width:auto;padding:.45em 0;font-size:clamp(12px,2.4vmin,15px);border-radius:6px 6px 0 0;border-bottom:none;background:transparent}
+.menu .tabs button.on{background:rgba(125,255,176,.2);border-color:#7dffb0}
+.menu .tabPage{display:none}
+.menu .tabPage.on{display:block}
+.menu .hint{display:block;margin:-.1em 0 .3em;font-size:.82em;opacity:.55}
 `
 
 const keyName = (code) => code.replace(/^Key|^Digit/, '')
@@ -120,8 +126,9 @@ export class Menu {
     // Clicking the dimmed area outside a window closes it.
     this.el.addEventListener('mousedown', (event) => { if (event.target.classList?.contains('dialog')) this.closeDialog() })
     this.el.addEventListener('click', (event) => {
-      const action = event.target.closest('button')?.dataset.action
-      if (action) this[action]()
+      const button = event.target.closest('button')
+      const action = button?.dataset.action
+      if (action) this[action](button.dataset.tab)
     })
 
     // Esc releases the mouse. If that was not because a panel (bag, chest) opened or the run ended,
@@ -174,23 +181,40 @@ export class Menu {
   // The Settings window: every setting, grouped. Changes apply at once and are remembered.
   settingsDialog() {
     const game = this.game
-    let group = ''
-    const body = DEFINITIONS.map((d) => {
-      const head = d.group !== group ? `<div class="group">${d.group}</div>` : ''
-      group = d.group
+    this.tab ??= TABS[0]
+    const row = (d) => {
       const value = game ? currentValue(d.key, game) : d.def
-      if (d.kind === 'check') return `${head}<label class="row check"><span>${d.label}</span><input type="checkbox" data-setting="${d.key}" ${value ? 'checked' : ''}></label>`
-      return `${head}<label class="row"><span>${d.label}</span><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}" data-setting="${d.key}"><output>${value}${d.unit}</output></label>`
-    }).join('')
+      const hint = d.hint ? `<small class="hint">${d.hint}</small>` : ''
+      if (d.kind === 'check') return `<label class="row check"><span>${d.label}</span><input type="checkbox" data-setting="${d.key}" ${value ? 'checked' : ''}></label>${hint}`
+      return `<label class="row"><span>${d.label}</span><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}" data-setting="${d.key}"><output>${value}${d.unit}</output></label>${hint}`
+    }
+    const page = (tab) => {
+      let group = ''
+      const rows = DEFINITIONS.filter((d) => d.tab === tab).map((d) => {
+        const head = d.group !== group ? `<div class="group">${d.group}</div>` : ''
+        group = d.group
+        return head + row(d)
+      }).join('')
+      return `<div class="tabPage ${tab === this.tab ? 'on' : ''}" data-page="${tab}">${rows}</div>`
+    }
+    const tabs = TABS.map((tab) => `<button data-action="setTab" data-tab="${tab}" class="${tab === this.tab ? 'on' : ''}">${tab}</button>`).join('')
     return `<div class="dialog" data-dialog="settings" role="dialog" aria-modal="true" aria-label="Settings"><div class="panelWin">
       <header><h2>Settings</h2><button data-action="closeDialog">Close</button></header>
-      <div class="body">${body}<p class="note">Changes apply at once and are remembered. A shorter view distance runs faster on a slow device.</p></div>
+      <div class="tabs">${tabs}</div>
+      <div class="body">${TABS.map(page).join('')}<p class="note">Changes apply at once and are remembered.</p></div>
       <footer><button data-action="resetSettings">Reset to defaults</button><button data-action="closeDialog">Done</button></footer></div></div>`
   }
 
   openDialog(name) {
     this.el.querySelector(`[data-dialog="${name}"]`)?.classList.add('show')
     this.dialog = name
+  }
+
+  // Shows one category of the Settings window.
+  setTab(tab) {
+    this.tab = tab
+    for (const el of this.el.querySelectorAll('.tabs button')) el.classList.toggle('on', el.dataset.tab === tab)
+    for (const el of this.el.querySelectorAll('.tabPage')) el.classList.toggle('on', el.dataset.page === tab)
   }
 
   openHelp() { this.openDialog('help') }
