@@ -48,5 +48,17 @@
     "roll": 0.006,
     "sprintBoost": 0.5
   },
-  "knockDecay": 6
+  "knockDecay": 6,
+  "swim": {
+    "speed": 3.6,
+    "sprintMultiplier": 1.35,
+    "floatDepth": 1.05,
+    "buoyancy": 45,
+    "verticalDrag": 8,
+    "upSpeed": 4.5,
+    "strideLength": 2.4,
+    "pitch": 1.25,
+    "lift": 0.72,
+    "backOffset": 0.95
+  }
 }

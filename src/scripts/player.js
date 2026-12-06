@@ -27,6 +27,7 @@ export class Player {
     this.yaw = 0
     this.pitch = 0
     this.sprinting = false // set by the controls; widens the field of view
+    this.inWater = false // set by the controls when floating/swimming in water
     this.bobScale = 1 // multiplies the first-person view bob; a setting (settings.js)
 
     const { root, head, upper, limbs, hand } = createCharacter(skin)
@@ -43,6 +44,12 @@ export class Player {
     this.walkPhase = 0 // radians; 2 pi is one full leg cycle (two steps)
     this.walkBlend = 0 // 0 standing, 1 walking: fades the pose in and out
     this.sprintBlend = 0 // 0 walking pace, 1 sprinting: eases the stride and the field of view
+    this.swimPhase = 0 // radians; 2 pi is one full arm stroke cycle
+    this.swimBlend = 0 // 0 on land, 1 floating/swimming in water
+    this.swimMoveBlend = 0 // 0 treading water, 1 swimming horizontally
+    this.swimPitch = 0 // forward body tilt while swimming
+    this.swimOffsetY = 0 // lifts the horizontal swimmer to the water surface
+    this.swimBack = 0 // shifts the horizontal swimmer back so shoulders stay under the camera
     this.clock = 0
     this.lastX = 0
     this.lastZ = 0
@@ -65,6 +72,7 @@ export class Player {
     this.punchSide = 1 // 1 = right fist, -1 = left fist
 
     camera.rotation.order = 'YXZ'
+    this.character.rotation.order = 'YXZ'
     this.reset()
   }
 
@@ -83,6 +91,13 @@ export class Player {
     this.walkPhase = 0
     this.walkBlend = 0
     this.sprintBlend = 0
+    this.inWater = false
+    this.swimPhase = 0
+    this.swimBlend = 0
+    this.swimMoveBlend = 0
+    this.swimPitch = 0
+    this.swimOffsetY = 0
+    this.swimBack = 0
     this.airBlend = 0
     this.airTime = 0
     this.landDip = 0
@@ -154,7 +169,9 @@ export class Player {
     const moved = Math.hypot(this.position.x - this.lastX, this.position.z - this.lastZ)
     this.lastX = this.position.x
     this.lastZ = this.position.z
-    const walking = dt > 0 && moved < 2 && moved / dt > 0.3 && this.knock.lengthSq() < 4 // not while being thrown back
+    const moving = dt > 0 && moved < 2 && moved / dt > 0.3 && this.knock.lengthSq() < 4 // not while being thrown back
+    const walking = !this.inWater && moving
+    const swimming = this.inWater && moving
 
     // The walk phase advances with the distance walked, so the legs, the body bounce and the view bob all keep
     // the same rhythm and slow down with the player. The stride (blocks per full leg cycle) grows a little
@@ -163,19 +180,23 @@ export class Player {
     this.sprintBlend += ((this.sprinting ? 1 : 0) - this.sprintBlend) * ease(anim.blendRate * 0.5)
     const stride = MathUtils.lerp(anim.strideLength, anim.sprintStrideLength, this.sprintBlend)
     if (walking) this.walkPhase = (this.walkPhase + (moved / stride) * Math.PI * 2) % (Math.PI * 200)
+    if (swimming) this.swimPhase = (this.swimPhase + (moved / config.swim.strideLength) * Math.PI * 2) % (Math.PI * 200)
     this.walkBlend += ((walking ? 1 : 0) - this.walkBlend) * ease(anim.blendRate)
+    this.swimBlend += ((this.inWater ? 1 : 0) - this.swimBlend) * ease(10)
+    this.swimMoveBlend += ((swimming ? 1 : 0) - this.swimMoveBlend) * ease(8)
     this.clock += dt
 
     // Airborne pose, and a dip when landing from a fall (prevVy is last frame's vertical speed, because
     // the physics has already zeroed it on the frame the player lands).
     // Airborne only after a few frames without ground: at very high frame rates a standing player's
     // tiny fall step can miss the ground for one frame, which must not flicker the pose.
-    this.airTime = this.onGround ? 0 : this.airTime + dt
+    this.airTime = (this.onGround || this.inWater) ? 0 : this.airTime + dt
     const air = this.airTime > 0.07
     this.airBlend += ((air ? 1 : 0) - this.airBlend) * ease(14)
-    if (this.onGround && !this.wasOnGround && this.prevVy < -7) this.landDip = Math.min(anim.landDipMax, -this.prevVy * anim.landDipPerSpeed)
+    if (this.inWater) this.prevVy = 0
+    else if (this.onGround && !this.wasOnGround && this.prevVy < -7) this.landDip = Math.min(anim.landDipMax, -this.prevVy * anim.landDipPerSpeed)
     this.wasOnGround = this.onGround
-    this.prevVy = this.velocity.y
+    if (!this.inWater) this.prevVy = this.velocity.y
     this.landDip *= Math.exp(-9 * dt)
 
     // Legs swing opposite to each other, each arm with the opposite leg. Standing still, the arms
@@ -185,34 +206,61 @@ export class Player {
     const step = Math.sin(this.walkPhase)
     const sway = Math.sin(this.clock * 1.6) * anim.idleSway * (1 - this.walkBlend)
     const grounded = 1 - this.airBlend
-    rightLeg.rotation.x = step * swing * grounded
-    leftLeg.rotation.x = -step * swing * grounded
-    rightArm.rotation.x = (-step * swing * anim.armSwing + sway) * grounded
-    leftArm.rotation.x = (step * swing * anim.armSwing - sway) * grounded
-    rightArm.rotation.z = -(0.05 + Math.abs(sway) * 0.5)
-    leftArm.rotation.z = 0.05 + Math.abs(sway) * 0.5
-
-    // In the air: one knee up, one leg trailing, arms out for balance.
     const jump = this.airBlend
-    rightLeg.rotation.x += 0.55 * jump
-    leftLeg.rotation.x += -0.3 * jump
-    rightArm.rotation.x += -0.35 * jump
-    leftArm.rotation.x += -0.35 * jump
-    rightArm.rotation.z -= 0.55 * jump
-    leftArm.rotation.z += 0.55 * jump
+    const dryRightLegX = step * swing * grounded + 0.55 * jump
+    const dryLeftLegX = -step * swing * grounded - 0.3 * jump
+    const dryRightArmX = (-step * swing * anim.armSwing + sway) * grounded - 0.35 * jump
+    const dryLeftArmX = (step * swing * anim.armSwing - sway) * grounded - 0.35 * jump
+    const dryRightArmZ = -(0.05 + Math.abs(sway) * 0.5) - 0.55 * jump
+    const dryLeftArmZ = 0.05 + Math.abs(sway) * 0.5 + 0.55 * jump
+
+    // Water pose: treading water with gentle sculling when idle, blending into a horizontal front crawl
+    // (alternating arm sweep + flutter kick) when swimming forward.
+    const treadClock = this.clock * 3.0
+    const treadLeg = Math.sin(treadClock) * 0.32
+    const treadArmX = -0.35 + Math.cos(treadClock * 0.9) * 0.22
+    const treadArmZ = 0.45 + Math.sin(treadClock * 0.9) * 0.2
+    const sp = this.swimPhase
+    const flutter = Math.sin(sp * 2) * 0.45
+    const crawlRightArmX = -1.2 - 1.45 * Math.cos(sp)
+    const crawlLeftArmX = -1.2 - 1.45 * Math.cos(sp + Math.PI)
+    const crawlRightArmZ = -(0.25 + 0.65 * Math.max(0, -Math.sin(sp)))
+    const crawlLeftArmZ = 0.25 + 0.65 * Math.max(0, -Math.sin(sp + Math.PI))
+    const sm = this.swimMoveBlend
+    const waterRightLegX = MathUtils.lerp(treadLeg, flutter, sm)
+    const waterLeftLegX = MathUtils.lerp(-treadLeg, -flutter, sm)
+    const waterRightArmX = MathUtils.lerp(treadArmX, crawlRightArmX, sm)
+    const waterLeftArmX = MathUtils.lerp(treadArmX, crawlLeftArmX, sm)
+    const waterRightArmZ = MathUtils.lerp(-treadArmZ, crawlRightArmZ, sm)
+    const waterLeftArmZ = MathUtils.lerp(treadArmZ, crawlLeftArmZ, sm)
+
+    const sw = this.swimBlend
+    rightLeg.rotation.x = MathUtils.lerp(dryRightLegX, waterRightLegX, sw)
+    leftLeg.rotation.x = MathUtils.lerp(dryLeftLegX, waterLeftLegX, sw)
+    rightArm.rotation.x = MathUtils.lerp(dryRightArmX, waterRightArmX, sw)
+    leftArm.rotation.x = MathUtils.lerp(dryLeftArmX, waterLeftArmX, sw)
+    rightArm.rotation.z = MathUtils.lerp(dryRightArmZ, waterRightArmZ, sw)
+    leftArm.rotation.z = MathUtils.lerp(dryLeftArmZ, waterLeftArmZ, sw)
 
     // Upper body: leans into a sprint, twists against the hips, and counter-rotates the head.
-    const lean = this.walkBlend * (0.04 + anim.sprintLean * this.sprintBlend) + 0.1 * jump
-    this.upper.rotation.x = lean
-    this.upper.rotation.y = step * anim.torsoTwist * (swing / anim.limbSwingWalk) * grounded * this.walkBlend
+    // In water the whole body tilts horizontally when swimming (`swimPitch`) and rolls gently with strokes.
+    const dryLean = this.walkBlend * (0.04 + anim.sprintLean * this.sprintBlend) + 0.1 * jump
+    const dryTwist = step * anim.torsoTwist * (swing / anim.limbSwingWalk) * grounded * this.walkBlend
+    this.upper.rotation.x = MathUtils.lerp(dryLean, 0.08 * (1 - sm), sw)
+    this.upper.rotation.y = MathUtils.lerp(dryTwist, Math.sin(sp) * 0.22 * sm, sw)
+    this.swimPitch = config.swim.pitch * sw * sm
+    this.swimOffsetY = config.swim.lift * sw * sm
+    this.swimBack = config.swim.backOffset * sw * sm
 
-    // Rise and fall twice per leg cycle (highest as the legs cross), sink on landing.
-    this.bodyBounce = Math.cos(this.walkPhase * 2) * anim.bounce * this.walkBlend * (1 + this.sprintBlend * 0.6) * grounded - this.landDip * 0.6
+    // Rise and fall twice per leg cycle (highest as the legs cross), sink on landing, or bob gently in water.
+    const dryBounce = Math.cos(this.walkPhase * 2) * anim.bounce * this.walkBlend * (1 + this.sprintBlend * 0.6) * grounded - this.landDip * 0.6
+    const waterBounce = (Math.sin(this.clock * 2.2) * 0.04 * (1 - sm) + Math.cos(sp * 2) * 0.03 * sm) * sw
+    this.bodyBounce = MathUtils.lerp(dryBounce, waterBounce, sw)
 
     // Holding a melee weapon keeps the right arm out in front a little; a gun keeps both arms raised.
     this.stanceBlend += ((this.stance === 'melee' ? 1 : 0) - this.stanceBlend) * ease(10)
-    rightArm.rotation.x -= 0.75 * this.stanceBlend * grounded
-    rightArm.rotation.z -= 0.12 * this.stanceBlend
+    rightArm.rotation.x -= 0.75 * this.stanceBlend * grounded * (1 - sw)
+    rightArm.rotation.z -= 0.12 * this.stanceBlend * (1 - sw)
 
     // Aiming: both arms come up to point where the player looks, converging on a two-handed grip,
     // and kick on each shot. The torso eases back with the recoil.
@@ -221,7 +269,7 @@ export class Player {
     this.aimBlend += (((this.aimTimer > 0 || this.stance === 'gun') ? 1 : 0) - this.aimBlend) * ease(16)
     if (this.aimBlend > 0.001) {
       const aim = this.aimBlend
-      const raise = -(Math.PI / 2 + this.pitch * 0.9) - this.upper.rotation.x
+      const raise = -(Math.PI / 2 + this.pitch * 0.9) - this.upper.rotation.x - this.swimPitch
       rightArm.rotation.x = MathUtils.lerp(rightArm.rotation.x, raise - this.recoil * 0.28, aim)
       leftArm.rotation.x = MathUtils.lerp(leftArm.rotation.x, raise + 0.06 - this.recoil * 0.22, aim)
       rightArm.rotation.z = MathUtils.lerp(rightArm.rotation.z, 0.16, aim)
@@ -250,7 +298,7 @@ export class Player {
       const out = Math.max(v, 0)
       const fist = this.punchSide > 0 ? rightArm : leftArm
       const guard = this.punchSide > 0 ? leftArm : rightArm
-      const reach = -(Math.PI / 2 + this.pitch * 0.85) - this.upper.rotation.x
+      const reach = -(Math.PI / 2 + this.pitch * 0.85) - this.upper.rotation.x - this.swimPitch
       fist.rotation.x += (reach - fist.rotation.x) * out + Math.max(-v, 0) * 0.5
       fist.rotation.z += (-this.punchSide * 0.08 - fist.rotation.z) * out
       const up = smooth(t / 0.15) * smooth((1 - t) / 0.2)
@@ -261,7 +309,7 @@ export class Player {
     }
 
     // The head looks where the player looks, whatever the body is doing.
-    this.head.rotation.x = -this.pitch - this.upper.rotation.x
+    this.head.rotation.x = -this.pitch - this.upper.rotation.x - this.swimPitch
     this.head.rotation.y = -this.upper.rotation.y * 0.6
     this.flinch *= Math.exp(-8 * dt)
     this.cameraKick = this.recoil * 0.022 - this.flinch * 0.04
@@ -282,8 +330,12 @@ export class Player {
     const { position, yaw, pitch, camera } = this
 
     // The model faces +z, the camera looks down -z at yaw 0, so turn it half a circle.
-    this.character.position.set(position.x, position.y + this.bodyBounce, position.z)
-    this.character.rotation.y = yaw + Math.PI
+    this.character.position.set(
+      position.x + Math.sin(yaw) * this.swimBack,
+      position.y + this.bodyBounce + this.swimOffsetY,
+      position.z + Math.cos(yaw) * this.swimBack,
+    )
+    this.character.rotation.set(this.swimPitch, yaw + Math.PI, 0)
     this.head.visible = this.thirdPerson
 
     const cosPitch = Math.cos(pitch)
@@ -310,6 +362,11 @@ export class Player {
         camera.position.z -= Math.sin(yaw) * side
         camera.position.y += Math.cos(this.walkPhase * 2) * bob.vertical * strength
         roll = Math.sin(this.walkPhase) * bob.roll * strength
+      }
+      if (this.swimBlend > 0.001) {
+        const swimBob = bob.amount * this.bobScale * this.swimBlend
+        camera.position.y += (Math.sin(this.clock * 2.2) * 0.025 * (1 - this.swimMoveBlend) + Math.cos(this.swimPhase * 2) * 0.02 * this.swimMoveBlend) * swimBob
+        roll += Math.sin(this.swimPhase) * 0.018 * this.swimMoveBlend * swimBob
       }
     }
     camera.rotation.set(pitch + this.cameraKick, yaw, roll + this.flinch * this.flinchRoll * 0.05)

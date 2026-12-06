@@ -84,25 +84,58 @@ export class PlayerControls {
     if (!MOVE_KEYS.some((key) => held.has(key))) this.sprinting = false
     player.sprinting = this.sprinting // drives the field of view and the stride (see Player.animate)
 
+    const half = config.width / 2
+    const surfaceY = world.waterSurfaceAt(
+      player.position.x - half, player.position.y, player.position.z - half,
+      player.position.x + half, player.position.y + config.height, player.position.z + half,
+    )
+    const submersion = surfaceY === null ? 0 : surfaceY - player.position.y
+    const inWater = submersion > 0 && (!player.onGround || submersion >= config.swim.floatDepth - 0.1)
+    player.inWater = inWater
+
     // Horizontal speed is set directly (no sliding): forward = (-sin yaw, -cos yaw), right = (cos yaw, -sin yaw).
     velocity.x = 0
     velocity.z = 0
     if (x !== 0 || z !== 0) {
-      const speed = (config.walkSpeed * (this.sprinting ? config.sprintMultiplier : 1)) / Math.hypot(x, z)
+      const baseSpeed = inWater ? config.swim.speed : config.walkSpeed
+      const sprintScale = this.sprinting ? (inWater ? config.swim.sprintMultiplier : config.sprintMultiplier) : 1
+      const speed = (baseSpeed * sprintScale) / Math.hypot(x, z)
       velocity.x = (-Math.sin(yaw) * z + Math.cos(yaw) * x) * speed
       velocity.z = (-Math.cos(yaw) * z - Math.sin(yaw) * x) * speed
     }
 
     const walking = velocity.x !== 0 || velocity.z !== 0
-    if (held.has('Space') && player.onGround) {
-      velocity.y = config.jumpSpeed
-    } else if (
-      this.autoJump && walking && player.onGround && player.blocked &&
-      canStepUp(player, velocity.x, velocity.z, terrainSolid(world), boxes(world))
-    ) {
-      velocity.y = config.jumpSpeed
+    if (inWater) {
+      const swim = config.swim
+      const targetY = surfaceY - (held.has('Space') ? 0.55 : swim.floatDepth)
+      const depth = targetY - player.position.y
+      const shoreStepY = Math.max(player.position.y, Math.ceil(surfaceY) - 1)
+      if (held.has('Space') && player.blocked && player.position.y >= surfaceY - swim.floatDepth - 0.25 && velocity.y < 1) {
+        velocity.y = config.jumpSpeed
+      } else if (
+        this.autoJump && walking && player.blocked && velocity.y < 1 &&
+        canStepUp({ position: { x: player.position.x, y: shoreStepY, z: player.position.z } }, velocity.x, velocity.z, terrainSolid(world), boxes(world))
+      ) {
+        velocity.y = config.jumpSpeed
+      } else {
+        if (depth > 0) {
+          velocity.y += (config.gravity + depth * swim.buoyancy) * dt
+          if (held.has('Space')) velocity.y = Math.max(velocity.y, Math.min(swim.upSpeed, depth * 12))
+        }
+        velocity.y = Math.max(velocity.y - config.gravity * dt, -config.terminalVelocity)
+        if (depth > 0 || velocity.y <= 0) velocity.y *= Math.exp(-swim.verticalDrag * dt)
+      }
+    } else {
+      if (held.has('Space') && player.onGround) {
+        velocity.y = config.jumpSpeed
+      } else if (
+        this.autoJump && walking && player.onGround && player.blocked &&
+        canStepUp(player, velocity.x, velocity.z, terrainSolid(world), boxes(world))
+      ) {
+        velocity.y = config.jumpSpeed
+      }
+      velocity.y = Math.max(velocity.y - config.gravity * dt, -config.terminalVelocity)
     }
-    velocity.y = Math.max(velocity.y - config.gravity * dt, -config.terminalVelocity)
 
     // Knock back from a zombie's hit (see Player.hurt) is added on top of the walking speed and fades out.
     velocity.x += player.knock.x

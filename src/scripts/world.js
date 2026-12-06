@@ -1,7 +1,7 @@
 import { Box3, DoubleSide, FrontSide, Frustum, InstancedMesh, Matrix4, Quaternion, Raycaster, Sphere, Vector2, Vector3 } from 'three'
 import config from '../configs/world.json'
 import { createVoxelMaterials } from '../material/voxelMaterials.js'
-import { isSolid } from './blocks.js'
+import { isLiquid, isSolid } from './blocks.js'
 import { meshChunk } from './mesher.js'
 import { flatTerrainBlock, terrainBlock } from './terrain.js'
 import { isMobileDevice } from './device.js'
@@ -384,6 +384,33 @@ export class World {
     if (y < 0) return true
     if (y >= CHUNK_HEIGHT) return false
     return isSolid(this.terrain(x, y, z))
+  }
+
+  // Is the terrain block at these integer world coordinates water (or another liquid)?
+  isWaterAt(x, y, z) {
+    if (y < 0 || y >= CHUNK_HEIGHT) return false
+    return isLiquid(this.terrain(x, y, z))
+  }
+
+  // World Y of the water surface above any liquid block overlapping [minY, maxY], or null if none.
+  waterSurfaceAt(minX, minY, minZ, maxX, maxY, maxZ) {
+    const x0 = Math.floor(minX), x1 = Math.floor(maxX)
+    const y0 = Math.max(0, Math.floor(minY)), y1 = Math.min(CHUNK_HEIGHT - 1, Math.floor(maxY))
+    const z0 = Math.floor(minZ), z1 = Math.floor(maxZ)
+    let surface = null
+    for (let x = x0; x <= x1; x++) {
+      for (let z = z0; z <= z1; z++) {
+        for (let y = y1; y >= y0; y--) {
+          if (!this.isWaterAt(x, y, z)) continue
+          let top = y
+          while (top + 1 < CHUNK_HEIGHT && this.isWaterAt(x, top + 1, z)) top++
+          const level = top + 1 - config.water.surfaceInset
+          if (surface === null || level > surface) surface = level
+          break
+        }
+      }
+    }
+    return surface
   }
 
   // The collision boxes of props (cars, chests) that overlap the given region. The result array is

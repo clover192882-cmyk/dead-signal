@@ -16,9 +16,9 @@ void main() {
   float kind = vKind;
 
   if (kind < 0.5) {
-    // Glow: a tight core and a wider soft halo (this quad's half size is 0.75 screen units).
+    // Tight sun core without the wide soft halo (this quad's half size is 0.75 screen units).
     float d = r * 0.75;
-    amount = (exp(-d * 9.0) * 0.9 + exp(-d * 2.6) * 0.35) * edge * uMix.x;
+    amount = exp(-d * 14.0) * 0.9 * edge * uMix.x;
     tint *= uColour;
   } else if (kind < 1.5) {
     // Streak: a long thin line through the sun, sideways (half size 1.5 by 0.16).
