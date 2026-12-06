@@ -2,7 +2,6 @@ import config from '../configs/menu.json'
 import { asset } from './assetUrl.js'
 import playerConfig from '../configs/player.json'
 import { DEFINITIONS, TABS, applySetting, clearSettings, currentValue, defaultValue, saveSetting } from './settings.js'
-import { setMusicPlaying } from './audio.js'
 
 const STYLE = `
 /* Sizes follow the window: vmin is 1% of the smaller side, so everything shrinks on small screens in
@@ -239,7 +238,6 @@ export class Menu {
   }
 
   show(mode) {
-    setMusicPlaying(false)
     this.mode = mode
     this.open = true
     this.controls.paused = true
@@ -255,7 +253,6 @@ export class Menu {
     this.open = false
     this.controls.paused = false
     this.el.classList.remove('show')
-    setMusicPlaying(true)
     if (!this.touch?.enabled) this.canvas.requestPointerLock() // a phone has no pointer lock; asking only makes the browser warn
   }
 
