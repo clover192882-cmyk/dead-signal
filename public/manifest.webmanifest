@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Dead Signal",
+  "short_name": "Dead Signal",
+  "description": "A first-person zombie survival game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#141110",
+  "theme_color": "#141110",
+  "icons": [
+    {
+      "src": "./images/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

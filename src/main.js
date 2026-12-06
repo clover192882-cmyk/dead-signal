@@ -146,3 +146,11 @@ renderer.setAnimationLoop((now) => {
   resolution.update(dt)
   profiler.update(dt)
 })
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
+      console.warn('Offline support could not be started', error)
+    })
+  })
+}
+

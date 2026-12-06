@@ -32,6 +32,12 @@ npm run dev      # start the dev server
 npm run build    # production build into dist/
 ```
 
+## Install
+
+### Android
+
+The game can be installed from its hosted site as a web app. Open the site in Chrome on Android, then choose **Install app** (or **Add to Home screen**) from the browser menu. The game files are cached after the first visit, so it can start offline; the first install needs an internet connection. This creates an Android app shortcut, not a standalone APK.
+
 Project layout and conventions are in `docs/structure.md`; the game design is in `docs/game-design.md`.
 
 ## Artwork
