@@ -141,7 +141,6 @@ class Zombie {
     this.hitFlash = 0
     this.deadT = 0
     this.alerted = false
-    this.groanT = 2 + Math.random() * 6
     this.phase = Math.random() * TAU
     this.walkBlend = 0
     this.attackBlend = 0
@@ -405,14 +404,8 @@ export class Zombies {
     const sees = !survival.dead && distance < type.aggroRange
     if (zombie.state === 'idle' && (sees || zombie.alerted)) {
       zombie.state = 'chase'
-      sound.groan(1 / type.scale, Math.max(0.1, 1 - distance / 40))
     }
     if (zombie.state !== 'idle' && (survival.dead || distance > config.aggroLoseDistance)) { zombie.state = 'idle'; zombie.alerted = false }
-    zombie.groanT -= dt
-    if (zombie.state === 'chase' && zombie.groanT <= 0) {
-      zombie.groanT = 4 + Math.random() * 6
-      if (distance < 30) sound.groan((0.85 + Math.random() * 0.3) / type.scale, 1 - distance / 32)
-    }
 
     const toward = Math.atan2(-dx, -dz) // the camera convention: forward = (-sin yaw, -cos yaw)
     zombie.speedNow = 0

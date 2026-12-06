@@ -136,10 +136,6 @@ export const sound = {
     noise(c, { duration: 0.09, freq: 700, gain: 0.7, volume })
     noise(c, { duration: 0.1, freq: 190, sweepTo: 55, gain: 0.6, volume })
   },
-  groan(pitch = 1, volume = 1) {
-    const c = ctx()
-    if (c) noise(c, { duration: 0.8, freq: 420 * pitch, sweepTo: 130 * pitch, type: 'bandpass', q: 0.8, gain: 0.22, volume })
-  },
   hurt(volume = 1) {
     const c = ctx()
     if (!c) return
