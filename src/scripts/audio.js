@@ -5,6 +5,9 @@ let noiseBuffer = null
 let master = null // one gain in front of the speakers: every effect plays through it (the Sound settings)
 let volume = 1 // 0..1, the master volume the player chose
 let muted = false
+let ambientGain = null
+let ambientSource = null
+let ambientPlaying = false
 
 function ctx() {
   if (!context) {
@@ -65,6 +68,64 @@ export function setMasterVolume(value) {
 export function setMuted(on) {
   muted = on
   if (master) master.gain.value = muted ? 0 : volume
+}
+
+function startAmbient(c) {
+  if (!ambientSource) {
+    ambientGain = c.createGain()
+    ambientGain.gain.value = 0
+    ambientGain.connect(master)
+
+    // Filtered, slowly shifting noise makes a soft wind-like city bed without musical tones.
+    const wind = c.createBufferSource()
+    wind.buffer = noiseBuffer
+    wind.loop = true
+    const lowPass = c.createBiquadFilter()
+    lowPass.type = 'lowpass'
+    lowPass.frequency.value = 300
+    lowPass.Q.value = 0.55
+    const drift = c.createOscillator()
+    const driftDepth = c.createGain()
+    drift.type = 'sine'
+    drift.frequency.value = 0.035
+    driftDepth.gain.value = 170
+    drift.connect(driftDepth).connect(lowPass.frequency)
+    wind.connect(lowPass).connect(ambientGain)
+    wind.start()
+    drift.start()
+
+    const air = c.createBufferSource()
+    air.buffer = noiseBuffer
+    air.loop = true
+    const highPass = c.createBiquadFilter()
+    highPass.type = 'highpass'
+    highPass.frequency.value = 850
+    const softTop = c.createBiquadFilter()
+    softTop.type = 'lowpass'
+    softTop.frequency.value = 2200
+    const airGain = c.createGain()
+    airGain.gain.value = 0.018
+    air.connect(highPass).connect(softTop).connect(airGain).connect(ambientGain)
+    air.start()
+    ambientSource = wind
+  }
+  ambientGain.gain.cancelScheduledValues(c.currentTime)
+  ambientGain.gain.setTargetAtTime(0.11, c.currentTime, 1.8)
+}
+
+// The gameplay ambience is environmental noise only: no melody or synth chords.
+export function setAmbientPlaying(playing) {
+  ambientPlaying = !!playing
+  if (ambientPlaying) {
+    const c = ctx()
+    if (c) startAmbient(c)
+    else if (context?.state === 'suspended') context.resume().then(() => {
+      if (ambientPlaying) startAmbient(context)
+    }).catch(() => {})
+  } else if (ambientGain && context) {
+    ambientGain.gain.cancelScheduledValues(context.currentTime)
+    ambientGain.gain.setTargetAtTime(0, context.currentTime, 0.5)
+  }
 }
 
 export const sound = {
