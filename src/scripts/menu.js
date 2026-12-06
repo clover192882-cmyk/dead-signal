@@ -9,7 +9,8 @@ const STYLE = `
    either orientation, and clamp() keeps it readable and not huge on big ones. If the content is still
    taller than the window (a short landscape phone), the menu scrolls instead of being cut off. */
 .menu{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;
-  gap:clamp(6px,1.6vmin,10px);box-sizing:border-box;padding:16px;overflow-y:auto;
+  gap:clamp(6px,1.6vmin,10px);box-sizing:border-box;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto;
   background:radial-gradient(ellipse at center,rgba(0,0,0,.42),rgba(0,0,0,.18) 90%),url(${asset('images/menu-background.jpg')}) center/cover #120c0a;color:#fff;
   font-family:system-ui,sans-serif;z-index:60;text-align:center;user-select:none}
 .menu.show{display:flex}
@@ -33,7 +34,7 @@ const STYLE = `
 /* Pop-up windows (How to play, Settings): a dimmed layer over the menu with a panel in the middle. The panel is
    capped to the window and scrolls inside, so it fits a phone on its side too. */
 .menu .dialog{position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;box-sizing:border-box;
-  padding:clamp(8px,3vmin,24px);background:rgba(0,0,0,.62)}
+  padding:max(clamp(8px,3vmin,24px),env(safe-area-inset-top,0px)) max(clamp(8px,3vmin,24px),env(safe-area-inset-right,0px)) max(clamp(8px,3vmin,24px),env(safe-area-inset-bottom,0px)) max(clamp(8px,3vmin,24px),env(safe-area-inset-left,0px));background:rgba(0,0,0,.62)}
 .menu .dialog.show{display:flex}
 .menu .panelWin{display:flex;flex-direction:column;box-sizing:border-box;width:min(480px,100%);max-height:100%;
   background:#1a1d21;border:1px solid rgba(255,255,255,.25);border-radius:10px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.6)}

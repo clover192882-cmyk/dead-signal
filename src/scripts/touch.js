@@ -12,11 +12,13 @@ const STYLE = `
 .touch{position:fixed;inset:0;z-index:15;display:none;pointer-events:none;touch-action:none;user-select:none;
   -webkit-user-select:none;-webkit-touch-callout:none;
   --btn:clamp(46px,11vmin,72px);--stick:clamp(96px,24vmin,150px);--tedge:clamp(8px,2.2vmin,22px);
-  --lift:calc(var(--slot,32px) + var(--edge,8px) * 2 + 6px)}
+  --safe-left:calc(var(--tedge) + env(safe-area-inset-left,0px));--safe-right:calc(var(--tedge) + env(safe-area-inset-right,0px));
+  --safe-top:calc(var(--tedge) + env(safe-area-inset-top,0px));
+  --lift:calc(var(--slot,32px) + var(--edge,8px) * 2 + 6px + env(safe-area-inset-bottom,0px))}
 .touch.on{display:block}
 .touch>*{pointer-events:auto;touch-action:none}
 .touch .look{position:absolute;inset:0}
-.touch .stick{position:absolute;left:var(--tedge);bottom:var(--lift);width:var(--stick);height:var(--stick);border-radius:50%;
+.touch .stick{position:absolute;left:var(--safe-left);bottom:var(--lift);width:var(--stick);height:var(--stick);border-radius:50%;
   background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35)}
 .touch .knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;
   background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6)}
@@ -25,11 +27,11 @@ const STYLE = `
   width:var(--btn);height:var(--btn);background:rgba(10,8,8,.5);border:2px solid rgba(255,255,255,.4);color:#fff;
   font:700 calc(var(--btn) * .25) system-ui,sans-serif;text-align:center;line-height:1.05}
 .touch .btn.down{background:rgba(125,255,176,.35);border-color:#7dffb0}
-.touch .fire{right:var(--tedge);bottom:var(--lift);width:calc(var(--btn) * 1.4);height:calc(var(--btn) * 1.4)}
-.touch .jump{right:calc(var(--tedge) + var(--btn) * 1.4 + 8px);bottom:var(--lift)}
-.touch .reload{right:var(--tedge);bottom:calc(var(--lift) + var(--btn) * 1.4 + 8px)}
-.touch .use{right:calc(var(--tedge) + var(--btn) * 1.4 + 8px);bottom:calc(var(--lift) + var(--btn) + 8px)}
-.touch .pause{top:var(--tedge);right:var(--tedge);width:calc(var(--btn) * .7);height:calc(var(--btn) * .7);font-size:calc(var(--btn) * .3)}
+.touch .fire{right:var(--safe-right);bottom:var(--lift);width:calc(var(--btn) * 1.4);height:calc(var(--btn) * 1.4)}
+.touch .jump{right:calc(var(--safe-right) + var(--btn) * 1.4 + 8px);bottom:var(--lift)}
+.touch .reload{right:var(--safe-right);bottom:calc(var(--lift) + var(--btn) * 1.4 + 8px)}
+.touch .use{right:calc(var(--safe-right) + var(--btn) * 1.4 + 8px);bottom:calc(var(--lift) + var(--btn) + 8px)}
+.touch .pause{top:var(--safe-top);right:var(--safe-right);width:calc(var(--btn) * .7);height:calc(var(--btn) * .7);font-size:calc(var(--btn) * .3)}
 `
 
 // Whether to show the touch controls: ?touch=1 or ?touch=0 in the address forces it, then the player's

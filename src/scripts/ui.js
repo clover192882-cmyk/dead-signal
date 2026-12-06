@@ -12,7 +12,7 @@ const STYLE = `
 .hud *,.panel *{box-sizing:border-box}
 /* Pause button, top right. It is hidden while a menu or panel is open (the HUD hides it with .noPause), and on
    a touch device the touch controls have their own pause button in the same place (see touch.js). */
-.hud .pauseBtn{position:absolute;top:var(--edge);right:var(--edge);width:calc(var(--slot) * .9);height:calc(var(--slot) * .9);padding:0;
+.hud .pauseBtn{position:absolute;top:calc(var(--edge) + env(safe-area-inset-top,0px));right:calc(var(--edge) + env(safe-area-inset-right,0px));width:calc(var(--slot) * .9);height:calc(var(--slot) * .9);padding:0;
   display:flex;align-items:center;justify-content:center;gap:calc(var(--slot) * .1);color:#eee;font-family:inherit;cursor:pointer;
   background:#000a;border:2px solid #fff3;border-radius:5px;pointer-events:auto}
 .hud .pauseBtn:hover,.hud .pauseBtn:focus-visible{border-color:#7dffb0;outline:none}
@@ -21,14 +21,14 @@ const STYLE = `
 .crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fffa;box-shadow:0 0 0 1px #0007}
 .prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:.4em .9em;background:#000a;border:1px solid #fff4;border-radius:6px;font-size:calc(var(--fs)*1.15);white-space:nowrap;display:none}
 .prompt b{display:inline-block;padding:0 .5em;margin-right:.5em;background:#fff;color:#111;border-radius:3px}
-.stats{position:absolute;left:var(--edge);top:var(--edge);width:clamp(110px,18vmin,170px);display:grid;gap:3px}
+.stats{position:absolute;left:calc(var(--edge) + env(safe-area-inset-left,0px));top:calc(var(--edge) + env(safe-area-inset-top,0px));width:clamp(110px,18vmin,170px);display:grid;gap:3px}
 .stat{height:clamp(11px,1.9vmin,15px);background:#0008;border:1px solid #fff3;border-radius:3px;position:relative;overflow:hidden}
 .stat i{position:absolute;inset:0 auto 0 0;display:block}
 .stat span{position:absolute;left:5px;top:0;font-size:calc(var(--fs)*.85);line-height:calc(clamp(11px,1.9vmin,15px) - 2px);text-shadow:0 0 3px #000}
-.hotbar{position:absolute;left:50%;bottom:var(--edge);transform:translateX(-50%);display:flex;gap:var(--gap)}
+.hotbar{position:absolute;left:50%;bottom:calc(var(--edge) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:var(--gap)}
 /* The bag button sits just right of the hotbar. --hbn is the number of hotbar slots (set from HOTBAR in the
    constructor), so its place follows the hotbar's width at every window size. */
-.hud .bagBtn{position:absolute;bottom:var(--edge);left:calc(50% + (var(--hbn) * var(--slot) + (var(--hbn) - 1) * var(--gap)) / 2 + var(--gap) * 2);
+.hud .bagBtn{position:absolute;bottom:calc(var(--edge) + env(safe-area-inset-bottom,0px));left:calc(50% + (var(--hbn) * var(--slot) + (var(--hbn) - 1) * var(--gap)) / 2 + var(--gap) * 2);
   padding:0;color:#eee;font-family:inherit;cursor:pointer}
 .hud .bagBtn:hover,.hud .bagBtn:focus-visible{border-color:#7dffb0;outline:none}
 .hud .bagBtn .k{left:auto;right:3px;top:1px}
@@ -41,7 +41,7 @@ const STYLE = `
 .slot.item{cursor:pointer}.slot.item:hover{border-color:#fff9}
 .slot .n{position:absolute;right:3px;bottom:1px;font-size:max(9px,calc(var(--slot)*.27));font-weight:700;text-shadow:0 0 3px #000}
 .slot .k{position:absolute;left:3px;top:1px;font-size:max(8px,calc(var(--slot)*.22));opacity:.6}
-.ammo{position:absolute;right:var(--edge);bottom:var(--edge);font-size:calc(var(--fs)*1.4);font-weight:700;text-shadow:0 0 4px #000;text-align:right;max-width:28vw}
+.ammo{position:absolute;right:calc(var(--edge) + env(safe-area-inset-right,0px));bottom:calc(var(--edge) + env(safe-area-inset-bottom,0px));font-size:calc(var(--fs)*1.4);font-weight:700;text-shadow:0 0 4px #000;text-align:right;max-width:28vw}
 .ammo small{display:block;font-size:calc(var(--fs)*.85);font-weight:400;opacity:.8}
 /* Layout: the boxes are laid out in a wrapping row, and margin:auto on each box centres it while there is room.
    When the content is taller than the window, auto margins collapse to 0 and the panel scrolls from its real top
