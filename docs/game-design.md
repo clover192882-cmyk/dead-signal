@@ -93,9 +93,44 @@ All three end the run, delete the save, and restart through the same `restart` f
 
 - First-person is the intended gameplay view. The current prototype also has a third-person toggle for inspection.
 - The camera sits at eye level (1.62 blocks above the feet), slightly in front of the player's eyes. Its near plane is 0.05 blocks to reduce wall clipping.
-- WASD moves, the mouse looks around, and Space jumps. Double-tapping a movement key sprints. These movement features are currently implemented.
+- The full control lists are below. Everything in them is implemented.
 - Player movement, camera, and key settings live in `src/configs/player.json`.
 - The current player model uses a 64x32 skin and a Minecraft-style blocky body. The final character presentation may change as the first-person game develops.
+
+### Controls: keyboard and mouse
+
+| Input | Action |
+| --- | --- |
+| W A S D | Move. Double-tap a key to sprint. |
+| Space | Jump |
+| Mouse | Look around |
+| Left mouse | Fire the gun or swing the weapon in hand (an empty hand punches) |
+| Hold left mouse | Use the food, drink or medicine in hand (see "Using items") |
+| R | Reload |
+| E | Open chests |
+| Tab or I | Open or close the inventory |
+| 1 - 5 | Choose a hotbar slot |
+| V | Switch between first and third person |
+| P or Esc | Pause (P also resumes) |
+
+### Controls: phone and tablet
+
+The on-screen controls turn on by themselves on a touch device (they can also be switched on or off under Settings, or forced on with `?touch=1` on the game's address). They show only while the game is running, not in menus or the inventory. Implemented in `src/scripts/touch.js`.
+
+| Control | Action |
+| --- | --- |
+| Left stick | Walk. Push it to the edge going forward to sprint (the knob turns green). |
+| Drag | Drag a finger anywhere on the empty part of the screen to look around. |
+| Fire (right) | Shoot or swing. Hold it for automatic guns, and slide the thumb to aim. Hold it with food or medicine in hand to use it. |
+| Jump, Reload (right) | Jump, and reload the gun |
+| Use (right) | Open a chest when the "Use" prompt shows |
+| II (top right) | Pause and open the menu |
+| Tap a hotbar slot | Choose what you hold |
+| Dots button (beside the hotbar) | Open the inventory. Tap an item to see what it does, then its button: Use, Hold, Move to hotbar, or Take from a chest. Close returns to the game. |
+
+### Settings
+
+The pause and title menus have a **Settings** window. Changes apply at once and are remembered between visits (`src/scripts/settings.js`): look speed, touch controls on or off, field of view, the sun lens flare, view distance (the biggest lever for speed on a slow device), and a performance stats overlay. "Reset to defaults" puts them back.
 
 ## Visual direction
 
@@ -140,7 +175,7 @@ Saved: player position and view, health, hunger, hydration and sanity, hotbar an
 - **New game** deletes the save, plays the opening cutscene (see "Opening cutscene"), then starts a fresh run.
 - **How to play** lists the controls.
 
-Pressing Esc in game releases the mouse and opens the pause menu, with **Resume**, **How to play** and **Save and quit to menu**. The game is frozen while it is open, but saving stays on, so closing the tab keeps the run. Esc does not open it when a bag or chest panel is open, or after death or rescue, which have their own screens.
+Pressing Esc, P or the pause button in game opens the pause menu, a small **Paused** window over the dimmed game (the title screen stays full page), with **Resume**, **Settings**, **How to play** and **Save and quit to menu**. Settings and How to play open as a second window on top of it. The game is frozen while it is open, but saving stays on, so closing the tab keeps the run. Esc does not open it when a bag or chest panel is open, or after death or rescue, which have their own screens.
 
 ## Open design decisions
 

@@ -19,6 +19,16 @@ const STYLE = `
   color:#fff;cursor:pointer;background:rgba(10,8,8,.62);border:1px solid rgba(255,255,255,.4);border-radius:6px;backdrop-filter:blur(2px)}
 .menu button:hover,.menu button:focus-visible{background:rgba(125,255,176,.22);border-color:#7dffb0;outline:none}
 .menu button small{display:block;font-weight:400;font-size:.72em;opacity:.7}
+/* Pause mode: not a full page. The live game stays visible, dimmed, behind a small window in the middle. The
+   title and the subtitle give way to a "Paused" heading, and the buttons sit in a panel. */
+.menu.pause{background:rgba(0,0,0,.5);justify-content:center}
+.menu .pauseWin{display:none}
+.menu.pause > h1,.menu.pause > .sub,.menu.pause > button{display:none}
+.menu.pause .pauseWin{display:flex;flex-direction:column;align-items:stretch;gap:clamp(6px,1.4vmin,10px);box-sizing:border-box;
+  width:min(340px,100%);max-height:100%;overflow-y:auto;padding:clamp(12px,2.6vmin,20px);background:#1a1d21;
+  border:1px solid rgba(255,255,255,.25);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.menu .pauseWin h2{margin:0 0 .2em;text-align:center;font-size:clamp(18px,3.6vmin,26px);letter-spacing:.08em;text-transform:uppercase}
+.menu .pauseWin button{width:100%}
 /* Pop-up windows (How to play, Settings): a dimmed layer over the menu with a panel in the middle. The panel is
    capped to the window and scrolls inside, so it fits a phone on its side too. */
 .menu .dialog{position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;box-sizing:border-box;
@@ -144,11 +154,12 @@ export class Menu {
 
   render() {
     const saved = this.saved
-    const buttons = this.mode === 'pause'
-      ? '<button data-action="resume">Resume</button><button data-action="openSettings">Settings</button><button data-action="openHelp">How to play</button><button data-action="quit">Save and quit to menu</button>'
-      : `${saved ? `<button data-action="continueGame">Continue<small>${saved.phase === 'extract' ? 'extraction in progress' : `rescue in ${format(saved.remaining)}`}</small></button>` : ''}
+    this.el.classList.toggle('pause', this.mode === 'pause')
+    const pauseButtons = '<button data-action="resume">Resume</button><button data-action="openSettings">Settings</button><button data-action="openHelp">How to play</button><button data-action="quit">Save and quit to menu</button>'
+    const titleButtons = `${saved ? `<button data-action="continueGame">Continue<small>${saved.phase === 'extract' ? 'extraction in progress' : `rescue in ${format(saved.remaining)}`}</small></button>` : ''}
          <button data-action="newGame">New game</button><button data-action="openSettings">Settings</button><button data-action="openHelp">How to play</button>`
-    this.el.innerHTML = `<h1>${config.title}</h1><p class="sub">${config.subtitle}</p>${buttons}${this.helpDialog()}${this.settingsDialog()}`
+    this.el.innerHTML = `<h1>${config.title}</h1><p class="sub">${config.subtitle}</p>${this.mode === 'pause' ? '' : titleButtons}
+      <div class="pauseWin"><h2>Paused</h2>${pauseButtons}</div>${this.helpDialog()}${this.settingsDialog()}`
   }
 
   // The How to play window: the controls for this device.
