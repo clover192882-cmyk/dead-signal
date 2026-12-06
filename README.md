@@ -1,5 +1,7 @@
 # Dead Signal
 
+![Dead Signal cover](public/images/cover-1360x850.jpg)
+
 A single-player, first-person zombie survival game that runs in the browser (voxel terrain, Three.js).
 
 You wake beside your wrecked delivery truck at the edge of a fallen river town. Search chests for food, water and
@@ -31,3 +33,8 @@ npm run build    # production build into dist/
 ```
 
 Project layout and conventions are in `docs/structure.md`; the game design is in `docs/game-design.md`.
+
+## Artwork
+
+- Game icon (256x256, transparent corners): `public/images/icon-256.png`
+- Cover (1360x850): `public/images/cover-1360x850.jpg`
