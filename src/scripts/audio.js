@@ -41,19 +41,6 @@ function noise(c, { duration, freq, q = 1, type = 'lowpass', gain, volume, sweep
   src.stop(c.currentTime + duration)
 }
 
-function tone(c, { freq, to, duration, type = 'sawtooth', gain, volume }) {
-  const osc = c.createOscillator()
-  osc.type = type
-  osc.frequency.setValueAtTime(freq, c.currentTime)
-  osc.frequency.exponentialRampToValueAtTime(to, c.currentTime + duration)
-  const amp = c.createGain()
-  amp.gain.setValueAtTime(gain * volume, c.currentTime)
-  amp.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration)
-  osc.connect(amp).connect(master)
-  osc.start()
-  osc.stop(c.currentTime + duration)
-}
-
 // Build the audio context on the first click or key press, so the first shot does not pay for it
 // (creating it took over 150 ms, a visible hitch in the middle of a fight).
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => ctx(), { once: true })
@@ -76,7 +63,7 @@ function startAmbient(c) {
     ambientGain.gain.value = 0
     ambientGain.connect(master)
 
-    // Filtered, slowly shifting noise makes a soft wind-like city bed without musical tones.
+    // Filtered noise makes a soft wind-like city bed without musical tones.
     const wind = c.createBufferSource()
     wind.buffer = noiseBuffer
     wind.loop = true
@@ -84,15 +71,8 @@ function startAmbient(c) {
     lowPass.type = 'lowpass'
     lowPass.frequency.value = 300
     lowPass.Q.value = 0.55
-    const drift = c.createOscillator()
-    const driftDepth = c.createGain()
-    drift.type = 'sine'
-    drift.frequency.value = 0.035
-    driftDepth.gain.value = 170
-    drift.connect(driftDepth).connect(lowPass.frequency)
     wind.connect(lowPass).connect(ambientGain)
     wind.start()
-    drift.start()
 
     const air = c.createBufferSource()
     air.buffer = noiseBuffer
@@ -134,7 +114,7 @@ export const sound = {
     const c = ctx()
     if (!c) return
     noise(c, { duration: 0.12 + power * 0.2, freq: 5000 - power * 2500, sweepTo: 300, gain: 0.7, volume })
-    tone(c, { freq: 160 - power * 70, to: 40, duration: 0.14 + power * 0.1, type: 'triangle', gain: 0.8, volume })
+    noise(c, { duration: 0.14 + power * 0.1, freq: 220 - power * 60, sweepTo: 55, gain: 0.8, volume })
   },
   click(volume = 1) {
     const c = ctx()
@@ -154,16 +134,16 @@ export const sound = {
     const c = ctx()
     if (!c) return
     noise(c, { duration: 0.09, freq: 700, gain: 0.7, volume })
-    tone(c, { freq: 120, to: 50, duration: 0.1, type: 'sine', gain: 0.6, volume })
+    noise(c, { duration: 0.1, freq: 190, sweepTo: 55, gain: 0.6, volume })
   },
   groan(pitch = 1, volume = 1) {
     const c = ctx()
-    if (c) tone(c, { freq: 95 * pitch, to: 55 * pitch, duration: 0.8, type: 'sawtooth', gain: 0.12, volume })
+    if (c) noise(c, { duration: 0.8, freq: 420 * pitch, sweepTo: 130 * pitch, type: 'bandpass', q: 0.8, gain: 0.22, volume })
   },
   hurt(volume = 1) {
     const c = ctx()
     if (!c) return
     noise(c, { duration: 0.15, freq: 400, gain: 0.8, volume })
-    tone(c, { freq: 90, to: 45, duration: 0.2, type: 'sine', gain: 0.7, volume })
+    noise(c, { duration: 0.2, freq: 170, sweepTo: 45, gain: 0.7, volume })
   },
 }
