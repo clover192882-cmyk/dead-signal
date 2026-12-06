@@ -15,7 +15,11 @@ export function createRenderer(container) {
   const pixelRatioCap = isMobileDevice() ? world.mobile.pixelRatio : 2
   const maxPixelRatio = Math.min(window.devicePixelRatio, pixelRatioCap)
   renderer.setPixelRatio(maxPixelRatio)
-  renderer.setSize(window.innerWidth, window.innerHeight)
+  const viewportWidth = () => container.clientWidth || window.innerWidth
+  const viewportHeight = () => container.clientHeight || window.innerHeight
+  let width = viewportWidth()
+  let height = viewportHeight()
+  renderer.setSize(width, height, false)
   container.appendChild(renderer.domElement)
 
   const scene = new Scene()
@@ -26,12 +30,17 @@ export function createRenderer(container) {
   const sky = createSky(renderer)
   scene.add(sky.mesh)
 
-  const camera = new PerspectiveCamera(player.fov, window.innerWidth / window.innerHeight, player.cameraNear, 500)
+  const camera = new PerspectiveCamera(player.fov, width / height, player.cameraNear, 500)
 
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight
+    const nextWidth = viewportWidth()
+    const nextHeight = viewportHeight()
+    if (nextWidth === width && nextHeight === height) return
+    width = nextWidth
+    height = nextHeight
+    camera.aspect = width / height
     camera.updateProjectionMatrix()
-    renderer.setSize(window.innerWidth, window.innerHeight)
+    renderer.setSize(width, height, false)
   })
 
   return { renderer, scene, camera, maxPixelRatio, sky }
